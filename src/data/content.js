@@ -142,34 +142,16 @@ export const siteContent = {
       },
       {
         label: 'Chapter III',
-        title: 'Where I Failed You',
-        subtitle: 'Honest Reflection',
-        detail: 'I broke your trust when you only ever deserved honesty, loyalty, and care.',
+        title: 'Every Laugh & Lesson',
+        subtitle: 'Growing Together',
+        detail: 'All the little moments, conversations, and memories that shaped who we became.',
       },
       {
         label: 'December 1',
         title: 'Today Is Yours',
         subtitle: 'Happy Birthday, Nanki',
-        detail: 'A celebration of your life and an honest apology without asking for anything in return.',
+        detail: 'A celebration of your life, your warmth, and everything good ahead of you.',
       },
     ],
-  },
-
-  /* Priority 6: Editable Apology Letter (Muted Grey-Lilac Atmosphere) */
-  apologyLetter: {
-    eyebrow: '05 / A SINCERE APOLOGY',
-    heading: 'Something I need to say properly.',
-    salutation: 'Dear Nanki,',
-    paragraphs: [
-      'There is something I need to say plainly, without hiding behind vague words.',
-      'I cheated on you.',
-      'I betrayed your trust, and I hurt someone who trusted me completely. That was my choice, and I take full responsibility for it. You never deserved to be treated that way.',
-      'I know that saying sorry cannot undo what I did. I cannot expect you to forget it, forgive me, or look at me the way you once did. I do not want to make excuses or turn my regret into something you have to carry.',
-      'I am truly sorry, Harseerat—for breaking your trust, for the pain I caused you, and for failing to treat you with the honesty, faithfulness, and respect you deserved.',
-      'I am not writing this to ask you to come back or to put any weight on your shoulders on your birthday. Whatever you feel, I respect it completely.',
-      'Wherever life takes you from here, I genuinely hope this year brings you peace, laughter, and people who love you with the honesty and care you deserve.',
-    ],
-    closing: 'Happy birthday, Harseerat.',
-    signoff: '— Samar',
   },
 };

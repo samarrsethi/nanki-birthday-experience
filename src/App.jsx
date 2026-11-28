@@ -10,7 +10,6 @@ import PreloaderIntro from './components/PreloaderIntro';
 import LoveLetterEnvelope from './components/LoveLetterEnvelope';
 import HeartSnakeCursor from './components/HeartSnakeCursor';
 import ScatteredCollage from './components/ScatteredCollage';
-import ParticleContact from './components/ParticleContact';
 import ContinuousChapters from './components/ContinuousChapters';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -202,26 +201,10 @@ export default function App() {
         );
       }
 
-      // 6. Priority 6: Smooth background shift to muted grey-lilac (#E1DAE6) for Apology
-      gsap.fromTo(
-        '#apology',
-        { backgroundColor: '#F4F0F5' },
-        {
-          backgroundColor: '#E1DAE6',
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '#apology',
-            start: 'top 80%',
-            end: 'top 25%',
-            scrub: true,
-          },
-        }
-      );
-
-      // 7. Part 10: Gentle Return background transition (#E1DAE6 -> #FCFBF9) + scroll-illuminated words
+      // 6. Gentle Return background transition (#F4F0F5 -> #FCFBF9) + scroll-illuminated words
       gsap.fromTo(
         '#gentle-return',
-        { backgroundColor: '#E1DAE6' },
+        { backgroundColor: '#F4F0F5' },
         {
           backgroundColor: '#FCFBF9',
           ease: 'none',
@@ -315,7 +298,7 @@ export default function App() {
       });
 
       // 7. Active nav link tracking
-      ['story', 'chapters', 'love-letter', 'apology'].forEach((id) => {
+      ['story', 'chapters', 'love-letter', 'finale'].forEach((id) => {
         const sec = document.getElementById(id);
         if (!sec) return;
         ScrollTrigger.create({
@@ -395,7 +378,7 @@ export default function App() {
               { id: 'story', label: 'Story' },
               { id: 'chapters', label: 'Memories' },
               { id: 'love-letter', label: 'Letter' },
-              { id: 'apology', label: 'Apology' },
+              { id: 'finale', label: 'Wishes' },
             ].map((item) => (
               <button
                 key={item.id}
@@ -573,62 +556,15 @@ export default function App() {
         </div>
       </section>
 
-      {/* 05 / A SINCERE APOLOGY — MUTED GREY-LILAC TRANSITION (Priority 6) */}
-      <section id="apology" className="py-28 md:py-40 px-5 sm:px-8 bg-[#F4F0F5]">
-        <div className="max-w-3xl mx-auto">
-          <div className="space-y-3 mb-8 text-center">
-            <span className="font-mono-meta text-[11px] tracking-[0.2em] uppercase text-[#7C7080] block">
-              {siteContent.apologyLetter.eyebrow}
-            </span>
-            <h2 className="font-editorial text-3xl sm:text-5xl text-[#514753] leading-tight">
-              {siteContent.apologyLetter.heading}
-            </h2>
-          </div>
-
-          {/* Interactive Dot-Particle Centerpiece ("i am sorry, harseerat.") */}
-          <div className="mb-12">
-            <ParticleContact text="i am sorry, harseerat." />
-          </div>
-
-          <div className="max-w-2xl mx-auto bg-[#FCFBF9]/90 border border-[#C5B6CC]/70 p-7 sm:p-12 space-y-5 shadow-[0_20px_50px_-15px_rgba(81,71,83,0.1)]">
-            <p className="font-editorial-italic text-2xl sm:text-3xl text-[#514753]">
-              {siteContent.apologyLetter.salutation}
-            </p>
-
-            {siteContent.apologyLetter.paragraphs.map((para, idx) => (
-              <p
-                key={idx}
-                className={
-                  para === 'I cheated on you.'
-                    ? 'font-editorial text-xl sm:text-2xl text-[#514753] font-medium pl-4 border-l-2 border-[#514753] py-1'
-                    : 'text-sm sm:text-base md:text-[17px] leading-[1.8] text-[#514753]'
-                }
-              >
-                {para}
-              </p>
-            ))}
-
-            <div className="pt-6 border-t border-[#E6DCEB] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <span className="font-editorial-italic text-2xl text-[#514753]">
-                {siteContent.apologyLetter.closing}
-              </span>
-              <span className="font-mono-meta text-xs tracking-[0.14em] text-[#7C7080]">
-                {siteContent.apologyLetter.signoff}
-              </span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* PART 10 — A GENTLE RETURN TO HER BIRTHDAY */}
+      {/* PART 10 — A GENTLE WISH FOR HER BIRTHDAY */}
       <section
         id="gentle-return"
-        className="py-28 md:py-36 px-5 sm:px-8 bg-[#E1DAE6]"
+        className="py-28 md:py-36 px-5 sm:px-8 bg-[#F4F0F5]"
       >
         <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-[1.15fr_0.85fr] gap-12 items-center">
           <div className="space-y-6">
             <span className="font-mono-meta text-[11px] tracking-[0.2em] uppercase text-[#7C7080] block">
-              06 / TODAY
+              05 / TODAY
             </span>
 
             <p className="font-editorial text-[clamp(1.65rem,3vw,2.5rem)] leading-[1.35]">
