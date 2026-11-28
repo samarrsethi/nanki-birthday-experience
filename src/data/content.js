@@ -29,7 +29,7 @@ export const siteContent = {
     kicker: 'December 1 · For Harseerat',
     titleLine1: 'Happy Birthday,',
     titleLine2: 'Harseerat.',
-    subtitle: "Here's to your brightest year yet, Nanki—to more late-night laughs, spontaneous drives, and every good thing waiting for you.",
+    subtitle: 'To my favorite person in the world, Nanki—wishing you a birthday as warm, bright, and deeply loved as you make every day feel.',
     heroPhoto: '/photos/photo1.jpg',
     heroPhotoRatio: 'aspect-[9/16]',
   },
