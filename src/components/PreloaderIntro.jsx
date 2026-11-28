@@ -175,7 +175,7 @@ export default function PreloaderIntro({ onComplete, onSoundChoice, reducedMotio
         {stage === 'loading' && (
           <div className="text-center space-y-3">
             <p className="font-mono-meta text-[11px] tracking-[0.22em] uppercase text-[#7C7080]">
-              Preparing Keepsake
+              December 1 · For Harseerat
             </p>
             <div className="font-editorial text-5xl md:text-6xl text-[#514753] tabular-nums">
               {String(percent).padStart(2, '0')}

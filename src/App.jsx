@@ -341,8 +341,8 @@ export default function App() {
   };
 
   const storyWords = siteContent.illuminatedStory.text.split(' ');
-  const returnWordsLine1 = 'the past is something i have to take responsibility for.'.split(' ');
-  const returnWordsLine2 = 'but today, i simply want to wish you happiness.'.split(' ');
+  const returnWordsLine1 = 'every moment we shared left a memory worth celebrating.'.split(' ');
+  const returnWordsLine2 = 'today, i simply want to wish you endless happiness.'.split(' ');
 
   return (
     <div ref={mainRef} className="relative bg-[#FCFBF9] text-[#514753] min-h-screen">
