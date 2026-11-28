@@ -13,8 +13,15 @@ export default function HeartSnakeCursor() {
   const [hovered, setHovered] = useState(false);
   const [clicking, setClicking] = useState(false);
 
+  const isDesktopPointer = () =>
+    typeof window !== 'undefined' &&
+    window.innerWidth >= 1024 &&
+    !('ontouchstart' in window) &&
+    navigator.maxTouchPoints === 0 &&
+    window.matchMedia('(pointer: fine)').matches;
+
   useEffect(() => {
-    if (typeof window === 'undefined' || !window.matchMedia('(pointer: fine)').matches) {
+    if (!isDesktopPointer()) {
       return;
     }
 
@@ -211,7 +218,7 @@ export default function HeartSnakeCursor() {
     };
   }, []);
 
-  if (typeof window !== 'undefined' && !window.matchMedia('(pointer: fine)').matches) {
+  if (!isDesktopPointer()) {
     return null;
   }
 

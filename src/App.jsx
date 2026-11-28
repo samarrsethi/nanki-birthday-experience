@@ -4,13 +4,14 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { Volume2, VolumeX } from 'lucide-react';
 
-import { siteContent } from './data/content';
+import { siteContent, getPhotoById } from './data/content';
 import { ambientAudio } from './utils/ambientAudio';
 import PreloaderIntro from './components/PreloaderIntro';
+import PhotoShowcases from './components/PhotoShowcases';
+import MemoryUniverse from './components/MemoryUniverse';
 import LoveLetterEnvelope from './components/LoveLetterEnvelope';
 import HeartSnakeCursor from './components/HeartSnakeCursor';
-import ScatteredCollage from './components/ScatteredCollage';
-import ContinuousChapters from './components/ContinuousChapters';
+import HiddenSurprise from './components/HiddenSurprise';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -25,7 +26,6 @@ export default function App() {
   const progressRef = useRef(null);
   const lenisRef = useRef(null);
 
-  // Detect prefers-reduced-motion
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -35,7 +35,6 @@ export default function App() {
     return () => mq.removeEventListener('change', handler);
   }, []);
 
-  // Initialize Lenis smooth scroll synced with GSAP ScrollTrigger
   useEffect(() => {
     if (!introDone || reducedMotion) return;
 
@@ -51,7 +50,7 @@ export default function App() {
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
 
-    setTimeout(() => ScrollTrigger.refresh(), 120);
+    setTimeout(() => ScrollTrigger.refresh(), 140);
 
     let resizeTimer = null;
     const onResize = () => {
@@ -69,7 +68,6 @@ export default function App() {
     };
   }, [introDone, reducedMotion]);
 
-  // Coordinated GSAP ScrollTrigger Choreography
   useEffect(() => {
     if (!introDone) return;
 
@@ -94,16 +92,16 @@ export default function App() {
         );
       }
 
-      // 2. Hero continuous exit: heading moves upward while portrait scales & drifts smoothly into next scene
+      // 2. Hero entrance & continuous scroll exit
       gsap.fromTo(
         '.hero-stagger',
-        { y: 22, opacity: 0 },
+        { y: 20, opacity: 0 },
         { y: 0, opacity: 1, duration: 0.85, stagger: 0.1, ease: 'power3.out' }
       );
 
       gsap.to('.hero-text-exit', {
-        y: -55,
-        opacity: 0.25,
+        y: -50,
+        opacity: 0.3,
         ease: 'none',
         scrollTrigger: {
           trigger: '#top',
@@ -114,7 +112,7 @@ export default function App() {
       });
 
       gsap.to('.hero-photo-parallax', {
-        y: 65,
+        y: 60,
         scale: 0.88,
         ease: 'none',
         scrollTrigger: {
@@ -125,19 +123,19 @@ export default function App() {
         },
       });
 
-      // 3. Priority 3: Scroll-Illuminated Text (#BEB2C4 -> #514753) + two photographs overlap & separate
+      // 3. Scroll-Illuminated Wishes (#BEB2C4 -> #514753) + coordinated portraits
       gsap.fromTo(
-        '.illum-word',
+        '.wish-word',
         { color: '#BEB2C4' },
         {
           color: '#514753',
-          stagger: 0.025,
+          stagger: 0.03,
           ease: 'none',
           scrollTrigger: {
             trigger: '#story',
             start: 'top 68%',
-            end: 'bottom 76%',
-            scrub: 0.6,
+            end: 'bottom 72%',
+            scrub: 0.65,
           },
         }
       );
@@ -146,7 +144,7 @@ export default function App() {
       if (storyPhotos[0]) {
         gsap.fromTo(
           storyPhotos[0],
-          { xPercent: 22, y: 30, rotation: -4, scale: 0.92 },
+          { xPercent: 18, y: 26, rotation: -3, scale: 0.94 },
           {
             xPercent: 0,
             y: 0,
@@ -165,7 +163,7 @@ export default function App() {
       if (storyPhotos[1]) {
         gsap.fromTo(
           storyPhotos[1],
-          { xPercent: -22, y: 50, rotation: 5, scale: 0.9 },
+          { xPercent: -18, y: 42, rotation: 4, scale: 0.92 },
           {
             xPercent: 0,
             y: 0,
@@ -182,78 +180,42 @@ export default function App() {
         );
       }
 
-      // 5. Timeline vertical hairline draw
-      const line = document.querySelector('.timeline-line');
-      if (line) {
+      // 4. Full-Circle Finale: Intro photographs return from different directions into an editorial collage
+      gsap.utils.toArray('.finale-return-card').forEach((card, i) => {
+        const dirs = [
+          { x: -130, y: -60, rot: -12 },
+          { x: 0, y: -90, rot: 7 },
+          { x: 130, y: -50, rot: 11 },
+          { x: -110, y: 70, rot: -9 },
+          { x: 20, y: 95, rot: 6 },
+          { x: 120, y: 65, rot: 10 },
+        ];
+        const d = dirs[i % dirs.length];
+
         gsap.fromTo(
-          line,
-          { scaleY: 0 },
+          card,
+          { x: d.x, y: d.y, rotation: d.rot, scale: 0.86, opacity: 0.15 },
           {
-            scaleY: 1,
-            ease: 'none',
+            x: 0,
+            y: 0,
+            rotation: (i % 2 === 0 ? -1 : 1) * 1.5,
+            scale: 1,
+            opacity: 1,
+            ease: 'power2.out',
             scrollTrigger: {
-              trigger: '#timeline',
-              start: 'top 70%',
-              end: 'bottom 75%',
-              scrub: 0.8,
+              trigger: '.finale-collage',
+              start: 'top 82%',
+              end: 'center 48%',
+              scrub: 1,
             },
           }
         );
-      }
+      });
 
-      // 6. Gentle Return background transition (#F4F0F5 -> #FCFBF9) + scroll-illuminated words
-      gsap.fromTo(
-        '#gentle-return',
-        { backgroundColor: '#F4F0F5' },
-        {
-          backgroundColor: '#FCFBF9',
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '#gentle-return',
-            start: 'top 80%',
-            end: 'bottom 55%',
-            scrub: true,
-          },
-        }
-      );
-
-      gsap.fromTo(
-        '.return-word',
-        { color: '#BEB2C4' },
-        {
-          color: '#514753',
-          stagger: 0.03,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '#gentle-return',
-            start: 'top 68%',
-            end: 'bottom 68%',
-            scrub: 0.7,
-          },
-        }
-      );
-
-      gsap.fromTo(
-        '.return-photo',
-        { y: 30, opacity: 0.35, scale: 0.95 },
-        {
-          y: 0,
-          opacity: 1,
-          scale: 1,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '.return-photo',
-            start: 'top 85%',
-            end: 'top 42%',
-            scrub: 0.8,
-          },
-        }
-      );
-
-      // 8. Part 11: Finale Typography Choreography
+      // Masked reveal: HAPPY -> BIRTHDAY -> HARSEERAT
       const finaleTl = gsap.timeline({
         scrollTrigger: {
-          trigger: '.finale-message-block',
+          trigger: '.finale-headline-block',
           start: 'top 78%',
           toggleActions: 'play none none reverse',
         },
@@ -261,44 +223,36 @@ export default function App() {
 
       finaleTl
         .fromTo(
-          '.finale-heading',
-          { yPercent: 100, opacity: 0 },
-          { yPercent: 0, opacity: 1, duration: 0.9, ease: 'power3.out' }
+          '.finale-line-happy',
+          { yPercent: 110, opacity: 0 },
+          { yPercent: 0, opacity: 1, duration: 0.65, ease: 'power3.out' }
+        )
+        .fromTo(
+          '.finale-line-birthday',
+          { yPercent: 110, opacity: 0 },
+          { yPercent: 0, opacity: 1, duration: 0.65, ease: 'power3.out' },
+          '-=0.4'
+        )
+        .fromTo(
+          '.finale-line-harseerat',
+          { yPercent: 110, opacity: 0 },
+          { yPercent: 0, opacity: 1, duration: 0.75, ease: 'power3.out' },
+          '-=0.35'
         )
         .to(
           '.birthday-highlight-mark',
-          { backgroundSize: '100% 42%', duration: 0.9, ease: 'power2.out' },
-          '-=0.35'
+          { backgroundSize: '100% 42%', duration: 0.8, ease: 'power2.out' },
+          '-=0.25'
         )
         .fromTo(
-          '.finale-subtext',
-          { y: 18, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.75, ease: 'power2.out' },
-          '-=0.5'
-        )
-        .fromTo(
-          '.finale-caption',
+          '.finale-closing-note',
           { y: 14, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.7, ease: 'power2.out' },
+          { y: 0, opacity: 1, duration: 0.65, ease: 'power2.out' },
           '-=0.4'
         );
 
-      // Gentle floating celebratory specks in Finale
-      gsap.utils.toArray('.finale-speck').forEach((speck, i) => {
-        gsap.to(speck, {
-          y: -24 - (i % 3) * 12,
-          x: (i % 2 === 0 ? 1 : -1) * 14,
-          rotation: (i % 2 === 0 ? 1 : -1) * 25,
-          duration: 3 + (i % 3) * 0.8,
-          repeat: -1,
-          yoyo: true,
-          ease: 'sine.inOut',
-          delay: i * 0.25,
-        });
-      });
-
-      // 7. Active nav link tracking
-      ['story', 'chapters', 'love-letter', 'finale'].forEach((id) => {
+      // Active nav link tracking
+      ['story', 'chapters', 'universe', 'love-letter', 'finale'].forEach((id) => {
         const sec = document.getElementById(id);
         if (!sec) return;
         ScrollTrigger.create({
@@ -340,19 +294,19 @@ export default function App() {
     setIntroDone(false);
   };
 
-  const storyWords = siteContent.illuminatedStory.text.split(' ');
-  const returnWordsLine1 = 'every moment we shared left a memory worth celebrating.'.split(' ');
-  const returnWordsLine2 = 'today, i simply want to wish you endless happiness.'.split(' ');
+  const heroPhoto = getPhotoById(siteContent.hero.heroPhotoId);
+  const wishPhotos = siteContent.illuminatedWishes.photoIds.map(getPhotoById);
+  const finalePhotos = siteContent.finale.photoIds.map(getPhotoById);
 
   return (
     <div ref={mainRef} className="relative bg-[#FCFBF9] text-[#514753] min-h-screen">
-      {/* Heart Cursor & Snake Scroll Trail */}
+      {/* Refined Heart Cursor & Snake Scroll Trail (desktop only) */}
       <HeartSnakeCursor />
 
       {/* Subtle Paper Grain */}
       <div className="paper-grain" aria-hidden="true" />
 
-      {/* Priority 2: 15–20s Cinematic Introduction */}
+      {/* Phase 2: 15–20s Cinematic Intro */}
       {!introDone && (
         <PreloaderIntro
           key={introKey}
@@ -362,23 +316,24 @@ export default function App() {
         />
       )}
 
-      {/* Fixed Editorial Header (Zero mobile collision/wrapping) */}
+      {/* Fixed Editorial Header */}
       <header className="fixed top-0 left-0 right-0 z-50 bg-[#FCFBF9]/85 backdrop-blur-md border-b border-[#E6DCEB]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-8 h-14 sm:h-16 flex items-center justify-between gap-3">
+        <div className="max-w-6xl mx-auto px-3 sm:px-8 h-14 sm:h-16 flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => scrollToSection('#top')}
-            className="font-editorial-italic text-xl sm:text-2xl text-[#514753] shrink-0 whitespace-nowrap cursor-pointer"
+            className="font-editorial-italic text-lg sm:text-2xl text-[#514753] shrink-0 whitespace-nowrap cursor-pointer"
           >
             {siteContent.nickname}
           </button>
 
-          <nav className="flex items-center gap-3.5 sm:gap-7 font-mono-meta text-[10px] sm:text-[11px] tracking-[0.12em] uppercase">
+          <nav className="flex items-center gap-2 sm:gap-6 font-mono-meta text-[9.5px] sm:text-[11px] tracking-[0.04em] sm:tracking-[0.12em] uppercase">
             {[
-              { id: 'story', label: 'Story' },
+              { id: 'story', label: 'Wishes' },
               { id: 'chapters', label: 'Memories' },
+              { id: 'universe', label: 'Universe' },
               { id: 'love-letter', label: 'Letter' },
-              { id: 'finale', label: 'Wishes' },
+              { id: 'finale', label: 'Finale' },
             ].map((item) => (
               <button
                 key={item.id}
@@ -387,7 +342,7 @@ export default function App() {
                 className={`whitespace-nowrap transition-colors cursor-pointer ${
                   activeNav === item.id
                     ? 'text-[#514753] font-medium underline underline-offset-4 decoration-[#C5B6CC]'
-                    : 'text-[#7C7080] hover:text-[#514753]'
+                    : 'text-[#87788D] hover:text-[#514753]'
                 }`}
               >
                 {item.label}
@@ -398,14 +353,13 @@ export default function App() {
               type="button"
               onClick={toggleSound}
               aria-label={soundOn ? 'Mute ambient sound' : 'Play ambient sound'}
-              className="p-1.5 text-[#7C7080] hover:text-[#514753] transition-colors cursor-pointer shrink-0"
+              className="p-1.5 text-[#87788D] hover:text-[#514753] transition-colors cursor-pointer shrink-0"
             >
               {soundOn ? <Volume2 size={15} /> : <VolumeX size={15} />}
             </button>
           </nav>
         </div>
 
-        {/* 1px Scroll Progress Indicator */}
         <div
           ref={progressRef}
           className="h-[1.5px] bg-[#C5B6CC] origin-left w-full"
@@ -419,19 +373,18 @@ export default function App() {
         className="relative min-h-[100svh] flex items-center pt-20 pb-12 px-5 sm:px-8 overflow-hidden bg-[#FCFBF9]"
       >
         <div className="max-w-6xl mx-auto w-full grid grid-cols-1 md:grid-cols-[1.15fr_0.85fr] gap-10 md:gap-14 items-center">
-          {/* Left: Editorial Typography */}
           <div className="hero-text-exit space-y-5 text-left">
-            <p className="hero-stagger font-mono-meta text-[11px] tracking-[0.2em] uppercase text-[#7C7080]">
+            <p className="hero-stagger font-mono-meta text-[11px] tracking-[0.2em] uppercase text-[#87788D]">
               {siteContent.hero.kicker}
             </p>
 
-            <h1 className="hero-stagger font-editorial text-[clamp(2.6rem,5.4vw,4.9rem)] leading-[1.03] tracking-[-0.02em] text-[#514753]">
+            <h1 className="hero-stagger font-editorial text-[clamp(2.5rem,5.2vw,4.8rem)] leading-[1.03] tracking-[-0.02em] text-[#514753]">
               {siteContent.hero.titleLine1}
               <br />
               <span className="font-editorial-italic">{siteContent.hero.titleLine2}</span>
             </h1>
 
-            <p className="hero-stagger text-base sm:text-lg text-[#7C7080] max-w-md leading-relaxed">
+            <p className="hero-stagger text-base sm:text-lg text-[#87788D] max-w-md leading-relaxed">
               {siteContent.hero.subtitle}
             </p>
 
@@ -441,71 +394,79 @@ export default function App() {
                 onClick={() => scrollToSection('#story')}
                 className="font-mono-meta text-[11px] tracking-[0.18em] uppercase text-[#514753] border-b border-[#C5B6CC] pb-1 hover:border-[#514753] transition-colors cursor-pointer"
               >
-                Begin the story &darr;
+                Begin the celebration &darr;
               </button>
             </div>
           </div>
 
-          {/* Right: Dominant Hero Photograph in true 9:16 ratio */}
           <div className="flex justify-center md:justify-end">
-            <div className="hero-photo-parallax w-[230px] sm:w-[270px] md:w-[300px] aspect-[9/16] overflow-hidden bg-[#E6DCEB] border border-[#C5B6CC]/50 shadow-[0_24px_60px_-18px_rgba(81,71,83,0.18)]">
+            <div
+              className={`hero-photo-parallax w-[225px] sm:w-[270px] md:w-[300px] ${heroPhoto.ratio} overflow-hidden bg-[#E6DCEB] border border-[#C5B6CC]/50 shadow-[0_24px_60px_-18px_rgba(81,71,83,0.18)]`}
+            >
               <img
-                src={siteContent.hero.heroPhoto}
+                src={heroPhoto.src}
                 alt="Harseerat and Samar"
-                className="w-full h-full object-cover object-top"
+                className="w-full h-full object-cover"
+                style={{ objectPosition: heroPhoto.objectPosition }}
               />
             </div>
           </div>
         </div>
       </section>
 
-      {/* 01 / WHO YOU ARE — SCROLL-ILLUMINATED TEXT (Priority 3) */}
+      {/* 01 / SCROLL-ILLUMINATED BIRTHDAY WISHES (#story) */}
       <section id="story" className="py-24 md:py-36 px-5 sm:px-8 bg-[#F4F0F5]">
         <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-[1.2fr_0.8fr] gap-12 lg:gap-16 items-start">
           <div className="space-y-6">
-            <span className="font-mono-meta text-[11px] tracking-[0.2em] uppercase text-[#7C7080] block">
-              {siteContent.illuminatedStory.eyebrow}
+            <span className="font-mono-meta text-[11px] tracking-[0.2em] uppercase text-[#87788D] block">
+              {siteContent.illuminatedWishes.eyebrow}
             </span>
 
-            <p className="font-editorial text-[clamp(1.65rem,3.1vw,2.65rem)] leading-[1.35] tracking-[-0.01em]">
-              {storyWords.map((word, idx) => (
-                <span key={idx} className="illum-word inline-block mr-[0.26em] text-[#BEB2C4]">
-                  {word}
-                </span>
+            <div className="space-y-4">
+              {siteContent.illuminatedWishes.messages.map((msg, mIdx) => (
+                <p
+                  key={mIdx}
+                  className="font-editorial text-[clamp(1.45rem,2.7vw,2.25rem)] leading-[1.35] tracking-[-0.01em]"
+                >
+                  {msg.split(' ').map((word, wIdx) => (
+                    <span key={wIdx} className="wish-word inline-block mr-[0.25em] text-[#BEB2C4]">
+                      {word}
+                    </span>
+                  ))}
+                </p>
               ))}
-            </p>
+            </div>
           </div>
 
-          {/* Coordinated Photographs */}
           <div className="grid grid-cols-2 gap-4 sm:gap-6 pt-2">
-            {siteContent.illuminatedStory.photos.map((item, idx) => (
-              <figure
-                key={idx}
-                className={`illum-photo ${idx === 1 ? 'mt-8 sm:mt-12' : ''}`}
-              >
-                <div className={`${item.ratio} w-full overflow-hidden bg-[#E6DCEB] border border-[#C5B6CC]/40`}>
+            {wishPhotos.map((p, idx) => (
+              <figure key={p.id} className={`illum-photo ${idx === 1 ? 'mt-8 sm:mt-12' : ''}`}>
+                <div className={`${p.ratio} w-full overflow-hidden bg-[#E6DCEB] border border-[#C5B6CC]/45`}>
                   <img
-                    src={item.src}
-                    alt={item.label}
+                    src={p.src}
+                    alt={p.caption || 'Memory'}
                     loading="lazy"
-                    className="w-full h-full object-cover object-top"
+                    className="w-full h-full object-cover"
+                    style={{ objectPosition: p.objectPosition }}
                   />
                 </div>
-                <figcaption className="font-mono-meta text-[10px] tracking-[0.16em] uppercase text-[#7C7080] mt-2.5">
-                  {item.label}
-                </figcaption>
+                {p.caption && (
+                  <figcaption className="font-mono-meta text-[10px] tracking-[0.16em] uppercase text-[#87788D] mt-2.5">
+                    {p.caption}
+                  </figcaption>
+                )}
               </figure>
             ))}
           </div>
         </div>
       </section>
 
-      {/* QUIET EDITORIAL MARQUEE */}
+      {/* CONTINUOUS EDITORIAL MARQUEE */}
       <div className="py-6 border-y border-[#E6DCEB] bg-[#FCFBF9] overflow-hidden" aria-hidden="true">
         <div className="animate-marquee-slow">
           {[...siteContent.marqueeWords, ...siteContent.marqueeWords].map((word, idx) => (
             <div key={idx} className="flex items-center gap-8 mx-4">
-              <span className="font-editorial-italic text-2xl sm:text-3xl text-[#7C7080] tracking-wide">
+              <span className="font-editorial-italic text-2xl sm:text-3xl text-[#87788D] tracking-wide">
                 {word.toLowerCase()}
               </span>
               <span className="text-[#C5B6CC] text-xs">&bull;</span>
@@ -514,152 +475,99 @@ export default function App() {
         </div>
       </div>
 
-      {/* 02 / CHAPTERS IN TIME — CONTINUOUS PINNED SCRUBBED SHOWCASE */}
-      <ContinuousChapters reducedMotion={reducedMotion} />
+      {/* 02 / 6 VARIED EDITORIAL PHOTO SHOWCASES */}
+      <PhotoShowcases reducedMotion={reducedMotion} />
 
-      {/* 02B / OUR LITTLE WORLD — SCATTERED-TO-JOINED PHOTO COLLAGE */}
-      <ScatteredCollage reducedMotion={reducedMotion} />
+      {/* 03 / MEMORY UNIVERSE ("our little universe.") */}
+      <MemoryUniverse reducedMotion={reducedMotion} />
 
-      {/* 03 / A LOVE LETTER — ENVELOPE + PAPER EXTRACTION ABOVE ENVELOPE (Priority 4) */}
+      {/* 04 / PHYSICAL BIRTHDAY LOVE LETTER */}
       <LoveLetterEnvelope reducedMotion={reducedMotion} />
 
-      {/* 04 / OUR TIMELINE */}
-      <section id="timeline" className="py-24 md:py-32 px-5 sm:px-8 bg-[#FCFBF9]">
-        <div className="max-w-4xl mx-auto">
-          <div className="mb-14 space-y-2">
-            <span className="font-mono-meta text-[11px] tracking-[0.2em] uppercase text-[#7C7080] block">
-              {siteContent.milestones.eyebrow}
-            </span>
-            <h2 className="font-editorial text-3xl sm:text-5xl text-[#514753]">
-              {siteContent.milestones.heading}
-            </h2>
-          </div>
-
-          <div className="relative pl-7 sm:pl-10 space-y-12">
-            <div className="timeline-line absolute left-0 top-1 bottom-1 w-[1px] bg-[#C5B6CC] origin-top" />
-
-            {siteContent.milestones.entries.map((entry, idx) => (
-              <div key={idx} className="relative">
-                <span className="absolute -left-[31.5px] sm:-left-[43.5px] top-2 w-2 h-2 rounded-full bg-[#514753]" />
-                <span className="font-mono-meta text-[10px] tracking-[0.2em] uppercase text-[#7C7080] block">
-                  {entry.label} · {entry.subtitle}
-                </span>
-                <h3 className="font-editorial text-2xl sm:text-3xl text-[#514753] mt-1">
-                  {entry.title}
-                </h3>
-                <p className="text-sm sm:text-base text-[#7C7080] mt-2 max-w-xl leading-relaxed">
-                  {entry.detail}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* PART 10 — A GENTLE WISH FOR HER BIRTHDAY */}
-      <section
-        id="gentle-return"
-        className="py-28 md:py-36 px-5 sm:px-8 bg-[#F4F0F5]"
-      >
-        <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-[1.15fr_0.85fr] gap-12 items-center">
-          <div className="space-y-6">
-            <span className="font-mono-meta text-[11px] tracking-[0.2em] uppercase text-[#7C7080] block">
-              05 / TODAY
-            </span>
-
-            <p className="font-editorial text-[clamp(1.65rem,3vw,2.5rem)] leading-[1.35]">
-              {returnWordsLine1.map((w, i) => (
-                <span key={i} className="return-word inline-block mr-[0.26em] text-[#BEB2C4]">
-                  {w}
-                </span>
-              ))}
-            </p>
-
-            <p className="font-editorial-italic text-[clamp(1.65rem,3vw,2.5rem)] leading-[1.35]">
-              {returnWordsLine2.map((w, i) => (
-                <span key={i} className="return-word inline-block mr-[0.26em] text-[#BEB2C4]">
-                  {w}
-                </span>
-              ))}
-            </p>
-          </div>
-
-          <figure className="return-photo max-w-md w-full mx-auto">
-            <div className="aspect-[4/3] w-full overflow-hidden bg-[#E6DCEB] border border-[#C5B6CC]/55 shadow-[0_20px_50px_-15px_rgba(81,71,83,0.14)]">
-              <img
-                src="/photos/photo10.jpg"
-                alt="Wishing you happiness today"
-                loading="lazy"
-                className="w-full h-full object-cover object-top"
-              />
-            </div>
-          </figure>
-        </div>
-      </section>
-
-      {/* PART 11 — FINAL BIRTHDAY ENDING (GATHERING COLLAGE + REPLAY) */}
+      {/* 05 / FULL-CIRCLE BIRTHDAY FINALE */}
       <section
         id="finale"
         className="relative py-28 md:py-40 px-5 sm:px-8 bg-[#FCFBF9] text-center overflow-hidden"
       >
-        {/* Subtle floating lilac & plum celebratory specks */}
-        <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-          <span className="finale-speck absolute top-[14%] left-[12%] w-2 h-2 rounded-full bg-[#C5B6CC]/55" />
-          <span className="finale-speck absolute top-[22%] right-[14%] w-2.5 h-2.5 rounded-full bg-[#E6DCEB]" />
-          <span className="finale-speck absolute top-[54%] left-[8%] w-1.5 h-1.5 rounded-full bg-[#514753]/25" />
-          <span className="finale-speck absolute top-[62%] right-[10%] w-2 h-2 rounded-full bg-[#C5B6CC]/50" />
-          <span className="finale-speck absolute bottom-[16%] left-[20%] w-2 h-2 rounded-full bg-[#E6DCEB]" />
-          <span className="finale-speck absolute bottom-[20%] right-[22%] w-1.5 h-1.5 rounded-full bg-[#C5B6CC]/60" />
-        </div>
+        <div className="max-w-5xl mx-auto">
+          {/* Returning Intro Photographs Assemble into Editorial Collage */}
+          <div className="finale-collage grid grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6 mb-20 md:mb-24 items-center">
+            {finalePhotos.map((p, idx) => (
+              <div
+                key={p.id}
+                className="finale-return-card bg-[#FFFFFF] p-2 border border-[#C5B6CC]/55 shadow-[0_14px_34px_-12px_rgba(81,71,83,0.14)]"
+              >
+                <div className={`${p.ratio} w-full overflow-hidden bg-[#E6DCEB]`}>
+                  <img
+                    src={p.src}
+                    alt={p.caption || `Memory ${idx + 1}`}
+                    loading="lazy"
+                    className="w-full h-full object-cover"
+                    style={{ objectPosition: p.objectPosition }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
 
-        <div className="relative z-10 max-w-5xl mx-auto">
-          {/* Final Birthday Message */}
-          <div className="finale-message-block max-w-3xl mx-auto space-y-5">
-            <div className="overflow-hidden">
-              <h2 className="finale-heading font-editorial text-5xl sm:text-6xl md:text-7xl tracking-[-0.02em] text-[#514753] uppercase leading-tight">
-                <span className="birthday-highlight-mark">HAPPY BIRTHDAY, HARSEERAT.</span>
-              </h2>
+          {/* Masked HAPPY -> BIRTHDAY -> HARSEERAT Reveal */}
+          <div className="finale-headline-block max-w-3xl mx-auto space-y-5">
+            <div className="space-y-1">
+              <div className="overflow-hidden">
+                <span className="finale-line-happy block font-mono-meta text-sm sm:text-base tracking-[0.35em] uppercase text-[#87788D]">
+                  HAPPY
+                </span>
+              </div>
+              <div className="overflow-hidden">
+                <span className="finale-line-birthday block font-editorial text-4xl sm:text-5xl md:text-6xl tracking-[0.06em] uppercase text-[#514753]">
+                  BIRTHDAY,
+                </span>
+              </div>
+              <div className="overflow-hidden">
+                <h2 className="finale-line-harseerat font-editorial-italic text-5xl sm:text-7xl md:text-8xl text-[#514753] leading-none">
+                  <span className="birthday-highlight-mark">Harseerat.</span>
+                </h2>
+              </div>
             </div>
 
-            <p className="finale-subtext text-base sm:text-lg text-[#7C7080] leading-relaxed max-w-xl mx-auto">
-              i hope this year brings you peace, happiness, and everything good you deserve.
+            <p className="finale-closing-note font-editorial-italic text-2xl sm:text-3xl text-[#87788D] pt-4">
+              {siteContent.finale.closingNote}
             </p>
 
-            <p className="finale-caption font-editorial-italic text-2xl sm:text-3xl text-[#514753] pt-2">
-              thank you for the memories, nanki.
-            </p>
-
-            <div className="pt-8">
+            <div className="pt-6">
               <button
                 type="button"
                 onClick={handleReplayFilm}
                 className="px-7 py-3 border border-[#C5B6CC] bg-[#F4F0F5] text-[#514753] font-mono-meta text-[11px] tracking-[0.16em] uppercase hover:bg-[#E6DCEB] transition-colors cursor-pointer"
               >
-                watch our little film again
+                {siteContent.finale.replayLabel}
               </button>
             </div>
           </div>
         </div>
       </section>
 
-      {/* DARK LAVENDER INFINITE MARQUEE ("i love you") */}
+      {/* HIDDEN BIRTHDAY SURPRISE */}
+      <HiddenSurprise />
+
+      {/* DARK LAVENDER INFINITE MARQUEE */}
       <div className="py-6 border-y border-[#C5B6CC]/60 bg-[#F4F0F5] overflow-hidden" aria-hidden="true">
         <div className="animate-marquee-slow">
           {[
-            'i love you, harseerat',
-            'i love you, nanki',
-            'happy birthday',
-            'always in my heart',
-            'i love you, harseerat',
-            'i love you, nanki',
-            'happy birthday',
-            'always in my heart',
+            'happy birthday, harseerat',
+            'december 1',
+            'happy birthday once again, nanki',
+            'wishing you endless joy',
+            'happy birthday, harseerat',
+            'december 1',
+            'happy birthday once again, nanki',
+            'wishing you endless joy',
           ].map((phrase, idx) => (
             <div key={idx} className="flex items-center gap-8 mx-4">
               <span className="marquee-dark-lavender font-editorial-italic text-2xl sm:text-3xl tracking-wide">
                 {phrase}
               </span>
-              <span className="text-[#8E7A9E] text-xs">&bull;</span>
+              <span className="text-[#87788D] text-xs">&bull;</span>
             </div>
           ))}
         </div>
@@ -667,7 +575,7 @@ export default function App() {
 
       {/* CLEAN EDITORIAL FOOTER */}
       <footer className="py-10 px-5 sm:px-8 bg-[#FCFBF9] border-t border-[#E6DCEB]">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 font-mono-meta text-[11px] tracking-[0.16em] uppercase text-[#7C7080]">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 font-mono-meta text-[11px] tracking-[0.16em] uppercase text-[#87788D]">
           <span>
             For {siteContent.fullName} ({siteContent.nickname}) · {siteContent.birthdayDate}
           </span>

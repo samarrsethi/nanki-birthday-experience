@@ -66,9 +66,9 @@ export default function LoveLetterEnvelope({ reducedMotion = false }) {
       // 0.30 -> 0.54: Letter pops UP out of the envelope & rises ABOVE everything (zIndex: 35)
       tl.fromTo(
         paperRef.current,
-        { y: 20, scale: 0.78, opacity: 0 },
+        { y: 16, scale: 0.78, opacity: 0 },
         {
-          y: -120,
+          y: -48,
           scale: 0.94,
           opacity: 1,
           duration: 0.24,
@@ -86,13 +86,13 @@ export default function LoveLetterEnvelope({ reducedMotion = false }) {
         0.3
       );
 
-      // 0.52 -> 0.72: Envelope card completely disappears while paper settles cleanly in center
+      // 0.52 -> 0.72: Envelope card completely disappears while paper settles cleanly below heading
       tl.to(
         envelopeShellRef.current,
         {
           opacity: 0,
           scale: 0.84,
-          y: 110,
+          y: 90,
           duration: 0.2,
           ease: 'power2.inOut',
         },
@@ -102,7 +102,7 @@ export default function LoveLetterEnvelope({ reducedMotion = false }) {
       tl.to(
         paperRef.current,
         {
-          y: 0,
+          y: 12,
           scale: 1,
           duration: 0.22,
           ease: 'power3.out',
@@ -142,9 +142,9 @@ export default function LoveLetterEnvelope({ reducedMotion = false }) {
       {/* Pinned Envelope & Paper Extraction Stage */}
       <div
         ref={pinSectionRef}
-        className="relative min-h-[100svh] w-full flex flex-col items-center justify-center px-5 py-20 overflow-hidden"
+        className="relative min-h-[84svh] w-full flex flex-col items-center justify-center px-5 pt-24 pb-6 overflow-hidden"
       >
-        <div className="text-center mb-16 sm:mb-20 md:mb-24 space-y-2 relative z-40">
+        <div className="text-center mb-12 sm:mb-16 space-y-2 relative z-40">
           <span className="font-mono-meta text-[11px] tracking-[0.2em] uppercase text-[#7C7080] block">
             {eyebrow}
           </span>
@@ -238,7 +238,7 @@ export default function LoveLetterEnvelope({ reducedMotion = false }) {
       </div>
 
       {/* Natural Scroll Continuation */}
-      <div className="relative z-20 max-w-[540px] mx-auto px-5 pb-28 pt-4">
+      <div className="relative z-20 max-w-[540px] mx-auto px-5 pb-24 -mt-12 sm:-mt-16">
         <div className="bg-[#FCFBF9] border border-[#C5B6CC]/65 p-6 sm:p-9 md:p-11 shadow-[0_24px_60px_-12px_rgba(81,71,83,0.12)] space-y-5">
           {remainingParagraphs.map((para, idx) => (
             <p
