@@ -31,9 +31,9 @@ export default function LoveLetterEnvelope({ reducedMotion = false }) {
         scrollTrigger: {
           trigger: pinSectionRef.current,
           start: 'top top',
-          end: '+=165%',
+          end: '+=115%',
           pin: true,
-          scrub: 0.85,
+          scrub: 0.75,
           anticipatePin: 1,
         },
       });
@@ -152,25 +152,25 @@ export default function LoveLetterEnvelope({ reducedMotion = false }) {
 
         {/* 3D Perspective Stage */}
         <div className="relative w-full max-w-2xl h-[360px] sm:h-[400px] md:h-[420px] flex items-center justify-center envelope-perspective">
-          {/* Emerging Paper Sheet */}
+          {/* Emerging Paper Sheet (wider & more readable) */}
           <div
             ref={paperRef}
             style={{ zIndex: reducedMotion ? 35 : 6 }}
-            className="absolute left-1/2 -translate-x-1/2 w-[290px] sm:w-[440px] md:w-[540px] bg-[#FCFBF9] border border-[#C5B6CC]/65 p-6 sm:p-9 md:p-11 shadow-[0_24px_60px_-12px_rgba(81,71,83,0.16)]"
+            className="absolute left-1/2 -translate-x-1/2 w-[310px] sm:w-[520px] md:w-[660px] bg-[#FCFBF9] border border-[#C5B6CC]/65 p-7 sm:p-10 md:p-12 shadow-[0_28px_70px_-14px_rgba(81,71,83,0.18)]"
           >
             <p
               ref={(el) => (lineRefs.current[0] = el)}
-              className="font-editorial-italic text-2xl sm:text-3xl text-[#514753] mb-4"
+              className="font-editorial-italic text-2xl sm:text-3xl md:text-4xl text-[#514753] mb-4"
             >
               {salutation}
             </p>
 
-            <div className="space-y-3.5">
+            <div className="space-y-4">
               {openingLines.map((line, idx) => (
                 <p
                   key={idx}
                   ref={(el) => (lineRefs.current[idx + 1] = el)}
-                  className="text-sm sm:text-base md:text-[17px] leading-[1.75] text-[#514753]"
+                  className="text-base sm:text-lg md:text-[19px] leading-[1.82] text-[#514753]"
                 >
                   {line}
                 </p>
@@ -230,13 +230,13 @@ export default function LoveLetterEnvelope({ reducedMotion = false }) {
         </div>
       </div>
 
-      {/* Natural Scroll Continuation */}
-      <div className="relative z-20 max-w-[540px] mx-auto px-5 pb-24 -mt-12 sm:-mt-16">
-        <div className="bg-[#FCFBF9] border border-[#C5B6CC]/65 p-6 sm:p-9 md:p-11 shadow-[0_24px_60px_-12px_rgba(81,71,83,0.12)] space-y-5">
+      {/* Natural Scroll Continuation (matches wider 660px sheet) */}
+      <div className="relative z-20 max-w-[660px] mx-auto px-5 pb-24 -mt-12 sm:-mt-16">
+        <div className="bg-[#FCFBF9] border border-[#C5B6CC]/65 p-7 sm:p-10 md:p-12 shadow-[0_24px_60px_-12px_rgba(81,71,83,0.12)] space-y-5">
           {remainingParagraphs.map((para, idx) => (
             <p
               key={idx}
-              className="text-sm sm:text-base md:text-[17px] leading-[1.75] text-[#514753]"
+              className="text-base sm:text-lg md:text-[19px] leading-[1.82] text-[#514753]"
             >
               {para}
             </p>

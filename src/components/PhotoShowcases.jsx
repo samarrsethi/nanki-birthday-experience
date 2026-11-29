@@ -55,25 +55,25 @@ export default function PhotoShowcases({ reducedMotion = false }) {
         const dotEl = progressDotRefs.current[idx];
 
         if (idx === 0) {
-          gsap.set(photoEl, { xPercent: 0, scale: 1, rotateY: 0, opacity: 1, zIndex: 20 });
+          gsap.set(photoEl, { xPercent: 0, scale: 1, clipPath: 'inset(0% 0% 0% 0%)', opacity: 1, zIndex: 20 });
           gsap.set(titleEl, { yPercent: 0, letterSpacing: '0em', opacity: 1 });
           gsap.set(metaEl, { y: 0, opacity: 1 });
           if (dotEl) gsap.set(dotEl, { scaleX: 1, opacity: 1 });
         } else {
           gsap.set(photoEl, {
-            xPercent: isMobile ? 35 : 55,
-            scale: 0.86,
-            rotateY: -12,
-            opacity: 0,
+            xPercent: isMobile ? 14 : 20,
+            scale: 0.94,
+            clipPath: 'inset(0% 0% 0% 100%)',
+            opacity: 1,
             zIndex: 20 + idx,
           });
-          gsap.set(titleEl, { yPercent: 105, letterSpacing: '0.05em', opacity: 0 });
-          gsap.set(metaEl, { y: 16, opacity: 0 });
+          gsap.set(titleEl, { yPercent: 105, letterSpacing: '0.04em', opacity: 0 });
+          gsap.set(metaEl, { y: 14, opacity: 0 });
           if (dotEl) gsap.set(dotEl, { scaleX: 0.35, opacity: 0.35 });
         }
       });
 
-      // Synchronized transitions across all 6 memory scenes
+      // Synchronized overlapping wipe transitions (zero blank intervals)
       scenes.forEach((scene, idx) => {
         if (idx === scenes.length - 1) return;
 
@@ -90,85 +90,82 @@ export default function PhotoShowcases({ reducedMotion = false }) {
 
         const t = idx * 1.0;
 
-        // 1. Current photograph moves & tilts out left
+        // 1. Outgoing photo wipes/glides softly left while next photo begins wiping in simultaneously
         tl.to(
           currPhoto,
           {
-            xPercent: isMobile ? -38 : -58,
-            scale: 0.84,
-            rotateY: 12,
-            opacity: 0,
-            duration: 0.75,
+            xPercent: isMobile ? -16 : -24,
+            scale: 0.92,
+            clipPath: 'inset(0% 100% 0% 0%)',
+            duration: 0.72,
             ease: 'power2.inOut',
           },
-          t + 0.15
+          t + 0.1
         )
-          // 2. Current title & metadata slide/mask away upward
           .to(
             currTitle,
             {
               yPercent: -105,
-              letterSpacing: '0.04em',
+              letterSpacing: '0.03em',
               opacity: 0,
-              duration: 0.55,
+              duration: 0.5,
               ease: 'power2.in',
             },
-            t + 0.15
+            t + 0.1
           )
           .to(
             currMeta,
             {
-              y: -14,
+              y: -12,
               opacity: 0,
-              duration: 0.45,
+              duration: 0.4,
               ease: 'power2.in',
             },
-            t + 0.15
+            t + 0.1
           )
-          // 3. Synchronized Pearl & Lilac background color shift
+          // 2. Smooth background accent shift
           .to(
             stageRef.current,
             {
               backgroundColor: nextScene.bgColor,
-              duration: 0.75,
+              duration: 0.72,
               ease: 'none',
             },
-            t + 0.2
+            t + 0.12
           )
-          // 4. Next hero photograph enters smoothly into center
+          // 3. Incoming photo begins wiping open BEFORE previous photo finishes disappearing
           .to(
             nextPhoto,
             {
               xPercent: 0,
               scale: 1,
-              rotateY: 0,
-              opacity: 1,
-              duration: 0.8,
+              clipPath: 'inset(0% 0% 0% 0%)',
+              duration: 0.78,
               ease: 'power3.out',
             },
-            t + 0.25
+            t + 0.14
           )
-          // 5. Next title reveals from mask with letter-spacing settle
+          // 4. Next title reveals from mask
           .to(
             nextTitle,
             {
               yPercent: 0,
               letterSpacing: '0em',
               opacity: 1,
-              duration: 0.65,
+              duration: 0.6,
               ease: 'power3.out',
             },
-            t + 0.4
+            t + 0.32
           )
           .to(
             nextMeta,
             {
               y: 0,
               opacity: 1,
-              duration: 0.55,
+              duration: 0.5,
               ease: 'power2.out',
             },
-            t + 0.48
+            t + 0.38
           );
 
         if (currDot && nextDot) {
@@ -223,15 +220,15 @@ export default function PhotoShowcases({ reducedMotion = false }) {
 
         {/* Center Hero Object + Synchronized Editorial Typography */}
         <div className="relative flex-1 max-w-6xl mx-auto w-full grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-12 items-center min-h-0 my-2">
-          {/* Left / Top: Dominant Hero Photograph */}
-          <div className="md:col-span-7 relative h-[42vh] sm:h-[50vh] md:h-[64vh] flex items-center justify-center">
+          {/* Left / Top: Larger Dominant Hero Photograph (minimal hairline frame) */}
+          <div className="md:col-span-7 relative h-[48vh] sm:h-[58vh] md:h-[70vh] flex items-center justify-center">
             {scenes.map((sc, idx) => {
               const photo = getPhotoById(sc.photoId);
               return (
                 <div
                   key={sc.num}
                   ref={(el) => (photoRefs.current[idx] = el)}
-                  className={`absolute ${photo.ratio} h-full max-h-[42vh] sm:max-h-[50vh] md:max-h-[62vh] max-w-[82vw] bg-[#FCFBF9] p-2 sm:p-2.5 border border-[#C5B6CC]/70 shadow-[0_28px_65px_-18px_rgba(81,71,83,0.24)] will-change-transform`}
+                  className={`absolute ${photo.ratio} h-full max-h-[48vh] sm:max-h-[58vh] md:max-h-[70vh] max-w-[88vw] bg-[#FCFBF9] p-1 border border-[#C5B6CC]/65 shadow-[0_28px_65px_-18px_rgba(81,71,83,0.24)] will-change-transform`}
                 >
                   <img
                     src={photo.src}

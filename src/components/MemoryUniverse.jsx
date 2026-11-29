@@ -103,9 +103,9 @@ export default function MemoryUniverse({ reducedMotion = false }) {
                   top: `calc(50% + ${slot.y})`,
                   transform: 'translate(-50%, -50%)',
                 }}
-                className="group absolute z-20 w-[155px] bg-[#FCFBF9] p-1.5 pb-4 border border-[#C5B6CC]/65 shadow-[0_18px_40px_-12px_rgba(81,71,83,0.16)] hover:z-40 hover:scale-105 transition-transform duration-300 cursor-pointer text-left"
+                className="group absolute z-20 w-[180px] lg:w-[205px] bg-[#FCFBF9] p-1 pb-3 border border-[#C5B6CC]/65 shadow-[0_18px_40px_-12px_rgba(81,71,83,0.16)] hover:z-40 hover:scale-105 transition-transform duration-300 cursor-pointer text-left"
               >
-                <div className={`${photo.ratio} max-h-[210px] w-full overflow-hidden bg-[#E6DCEB]`}>
+                <div className={`${photo.ratio} max-h-[245px] w-full overflow-hidden bg-[#E6DCEB]`}>
                   <img
                     src={photo.thumbnail}
                     alt={photo.caption || 'Memory'}

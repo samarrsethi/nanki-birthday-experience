@@ -113,8 +113,8 @@ export default function App() {
       });
 
       gsap.to('.hero-photo-parallax', {
-        y: 60,
-        scale: 0.88,
+        y: 88,
+        scale: 0.92,
         ease: 'none',
         scrollTrigger: {
           trigger: '#top',
@@ -371,15 +371,15 @@ export default function App() {
       {/* BIRTHDAY HERO (#top) */}
       <section
         id="top"
-        className="relative min-h-[100svh] flex items-center pt-20 pb-12 px-5 sm:px-8 overflow-hidden bg-[#FCFBF9]"
+        className="relative min-h-[100svh] flex items-center pt-20 pb-10 px-5 sm:px-8 overflow-hidden bg-[#FCFBF9]"
       >
-        <div className="max-w-6xl mx-auto w-full grid grid-cols-1 md:grid-cols-[1.15fr_0.85fr] gap-10 md:gap-14 items-center">
+        <div className="max-w-6xl mx-auto w-full grid grid-cols-1 md:grid-cols-[1.1fr_0.9fr] gap-8 md:gap-12 items-center">
           <div className="hero-text-exit space-y-5 text-left">
             <p className="hero-stagger font-mono-meta text-[11px] tracking-[0.2em] uppercase text-[#87788D]">
               {siteContent.hero.kicker}
             </p>
 
-            <h1 className="hero-stagger font-editorial text-[clamp(2.5rem,5.2vw,4.8rem)] leading-[1.03] tracking-[-0.02em] text-[#514753]">
+            <h1 className="hero-stagger font-editorial text-[clamp(2.8rem,5.6vw,5.25rem)] leading-[1.02] tracking-[-0.02em] text-[#514753]">
               {siteContent.hero.titleLine1}
               <br />
               <span className="font-editorial-italic">{siteContent.hero.titleLine2}</span>
@@ -402,7 +402,7 @@ export default function App() {
 
           <div className="flex justify-center md:justify-end">
             <div
-              className={`hero-photo-parallax w-[225px] sm:w-[270px] md:w-[300px] ${heroPhoto.ratio} overflow-hidden bg-[#E6DCEB] border border-[#C5B6CC]/50 shadow-[0_24px_60px_-18px_rgba(81,71,83,0.18)]`}
+              className={`hero-photo-parallax w-[250px] sm:w-[300px] md:w-[350px] max-h-[76vh] ${heroPhoto.ratio} overflow-hidden bg-[#E6DCEB] border border-[#C5B6CC]/55 shadow-[0_28px_65px_-18px_rgba(81,71,83,0.2)]`}
             >
               <img
                 src={heroPhoto.src}
