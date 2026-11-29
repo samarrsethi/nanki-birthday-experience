@@ -77,19 +77,21 @@ export default function PreloaderIntro({ onComplete, onSoundChoice, reducedMotio
       el,
       {
         opacity: 0,
-        scale: isFinal ? 0.92 : 1.12,
+        scale: isFinal ? 0.92 : 1.14,
         x: xStart,
-        y: isFinal ? 18 : -24,
-        rotation: item.rot * 1.6,
+        y: isFinal ? 18 : -20,
+        rotation: item.rot * 1.4,
+        rotateY: item.align === 'left' ? 10 : item.align === 'right' ? -10 : 0,
       },
       {
         opacity: 1,
-        scale: isFinal ? 1.02 : 1,
+        scale: isFinal ? 1.03 : 1.02,
         x: 0,
         y: 0,
         rotation: item.rot,
-        duration: isFinal ? 0.95 : 0.42,
-        ease: isFinal ? 'power3.out' : 'back.out(1.2)',
+        rotateY: 0,
+        duration: isFinal ? 0.95 : 0.48,
+        ease: isFinal ? 'power3.out' : 'power2.out',
       }
     );
   }, [activeIdx, stage, reducedMotion]);

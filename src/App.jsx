@@ -12,6 +12,7 @@ import MemoryUniverse from './components/MemoryUniverse';
 import LoveLetterEnvelope from './components/LoveLetterEnvelope';
 import HeartSnakeCursor from './components/HeartSnakeCursor';
 import HiddenSurprise from './components/HiddenSurprise';
+import ParticleContact from './components/ParticleContact';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -478,6 +479,11 @@ export default function App() {
       {/* 02 / 6 VARIED EDITORIAL PHOTO SHOWCASES */}
       <PhotoShowcases reducedMotion={reducedMotion} />
 
+      {/* MID-PAGE INTERACTIVE DOT-PARTICLE MOMENT ("happy birthday, seerat.") */}
+      <section className="py-16 sm:py-24 px-5 bg-[#FCFBF9] border-y border-[#E6DCEB]">
+        <ParticleContact text="happy birthday, seerat." />
+      </section>
+
       {/* 03 / MEMORY UNIVERSE ("our little universe.") */}
       <MemoryUniverse reducedMotion={reducedMotion} />
 
@@ -549,6 +555,11 @@ export default function App() {
 
       {/* HIDDEN BIRTHDAY SURPRISE */}
       <HiddenSurprise />
+
+      {/* END INTERACTIVE DOT-PARTICLE MOMENT ("happy birthday, nanki.") */}
+      <section className="py-16 sm:py-24 px-5 bg-[#FCFBF9]">
+        <ParticleContact text="happy birthday, nanki." />
+      </section>
 
       {/* DARK LAVENDER INFINITE MARQUEE */}
       <div className="py-6 border-y border-[#C5B6CC]/60 bg-[#F4F0F5] overflow-hidden" aria-hidden="true">

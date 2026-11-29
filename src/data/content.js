@@ -95,6 +95,58 @@ export const siteContent = {
     'ALWAYS CELEBRATING YOU',
   ],
 
+  /* Priority 4: Scroll-Controlled Memory Slider (6 Scenes, Smoothie Slider inspired) */
+  memorySlider: [
+    {
+      num: '01',
+      photoId: 'memory-14',
+      title: 'Bright Mornings',
+      date: 'Memory 01',
+      caption: 'Effortless smiles and the kind of warmth that makes every ordinary day feel special.',
+      bgColor: '#FCFBF9',
+    },
+    {
+      num: '02',
+      photoId: 'memory-24',
+      title: 'Evening Celebrations',
+      date: 'Memory 02',
+      caption: 'Dressed up, laughing between photos, and soaking in every minute together.',
+      bgColor: '#F4F0F5',
+    },
+    {
+      num: '03',
+      photoId: 'memory-19',
+      title: 'Unscripted Rides',
+      date: 'Memory 03',
+      caption: 'No destination needed—just open roads, wind, and my favorite company.',
+      bgColor: '#EAE3EE',
+    },
+    {
+      num: '04',
+      photoId: 'memory-26',
+      title: 'Signed With Wishes',
+      date: 'Memory 04',
+      caption: 'Milestones, ink-covered shirts, and memories we will always smile looking back on.',
+      bgColor: '#F2ECF5',
+    },
+    {
+      num: '05',
+      photoId: 'memory-12',
+      title: 'Golden Glow',
+      date: 'Memory 05',
+      caption: 'Soft light, quiet grace, and a frame that still stops time.',
+      bgColor: '#F7F3F8',
+    },
+    {
+      num: '06',
+      photoId: 'memory-18',
+      title: 'Side by Side',
+      date: 'Memory 06',
+      caption: 'Behind-the-scenes laughter that turned simple days into my favorite chapters.',
+      bgColor: '#FCFBF9',
+    },
+  ],
+
   /* Priority 6: 6 Varied Editorial Photo Showcases */
   photoShowcases: [
     {
