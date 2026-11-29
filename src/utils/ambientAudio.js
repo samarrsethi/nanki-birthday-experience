@@ -12,21 +12,23 @@ class AmbientAudioController {
     this.intervalId = null;
   }
 
-  async start(mp3Src = '/music/our-song.mp3') {
+  async start(mp3Src = '') {
     if (this.isPlaying) return;
     this.isPlaying = true;
 
-    try {
-      const res = await fetch(mp3Src, { method: 'HEAD' });
-      if (res.ok) {
-        this.audioEl = new Audio(mp3Src);
-        this.audioEl.loop = true;
-        this.audioEl.volume = 0.35;
-        await this.audioEl.play();
-        return;
+    if (mp3Src) {
+      try {
+        const res = await fetch(mp3Src, { method: 'HEAD' });
+        if (res.ok) {
+          this.audioEl = new Audio(mp3Src);
+          this.audioEl.loop = true;
+          this.audioEl.volume = 0.35;
+          await this.audioEl.play();
+          return;
+        }
+      } catch {
+        // Fallback to gentle ambient Web Audio pad
       }
-    } catch {
-      // Fallback to gentle ambient Web Audio pad
     }
 
     try {

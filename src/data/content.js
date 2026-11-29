@@ -11,7 +11,7 @@ export const siteContent = {
   nickname: 'Nanki',
   birthdayDate: 'December 1',
   senderName: 'Samar',
-  audioSrc: '/music/our-song.mp3',
+  audioSrc: '',
 
   /* Complete 26-Photo Registry */
   photos: [

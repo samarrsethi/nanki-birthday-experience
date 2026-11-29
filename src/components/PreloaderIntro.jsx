@@ -21,6 +21,17 @@ export default function PreloaderIntro({ onComplete, onSoundChoice, reducedMotio
 
   const montage = siteContent.introMontage || [];
 
+  // Preload all montage images immediately so slides never flash blank on CDN
+  useEffect(() => {
+    montage.forEach((item) => {
+      const photo = getPhotoById(item.id);
+      if (photo?.src) {
+        const img = new Image();
+        img.src = photo.src;
+      }
+    });
+  }, [montage]);
+
   useEffect(() => {
     if (stage !== 'montage') return;
 
