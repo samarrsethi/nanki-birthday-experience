@@ -479,13 +479,17 @@ export default function App() {
       {/* 02 / 6 VARIED EDITORIAL PHOTO SHOWCASES */}
       <PhotoShowcases reducedMotion={reducedMotion} />
 
-      {/* MID-PAGE INTERACTIVE DOT-PARTICLE MOMENT ("happy birthday, seerat.") */}
-      <section className="py-16 sm:py-24 px-5 bg-[#FCFBF9] border-y border-[#E6DCEB]">
-        <ParticleContact text="happy birthday, seerat." />
-      </section>
-
       {/* 03 / MEMORY UNIVERSE ("our little universe.") */}
       <MemoryUniverse reducedMotion={reducedMotion} />
+
+      {/* PRE-LETTER INTERACTIVE PARTICLE TYPOGRAPHY ("Happy Birthday, Seerat.") */}
+      <section className="py-16 sm:py-24 px-5 bg-[#FCFBF9] border-t border-[#E6DCEB]">
+        <ParticleContact
+          text="Happy Birthday, Seerat."
+          enableExitFlow
+          reducedMotion={reducedMotion}
+        />
+      </section>
 
       {/* 04 / PHYSICAL BIRTHDAY LOVE LETTER */}
       <LoveLetterEnvelope reducedMotion={reducedMotion} />
