@@ -104,6 +104,7 @@ export default function LoveLetterEnvelope({ reducedMotion = false }) {
         {
           y: 12,
           scale: 1,
+          boxShadow: '0 32px 80px -16px rgba(81, 71, 83, 0.22)',
           duration: 0.22,
           ease: 'power3.out',
           onStart: () => {
@@ -113,24 +114,24 @@ export default function LoveLetterEnvelope({ reducedMotion = false }) {
         0.54
       );
 
-      // 0.62 -> 0.84: Opening lines reveal progressively
+      // 0.60 -> 0.80: Opening lines reveal progressively, then hold cleanly at 100%
       const lines = lineRefs.current.filter(Boolean);
       if (lines.length > 0) {
         tl.fromTo(
           lines,
-          { opacity: 0.28, y: 8 },
+          { opacity: 0.3, y: 8 },
           {
             opacity: 1,
             y: 0,
-            stagger: 0.05,
-            duration: 0.18,
+            stagger: 0.04,
+            duration: 0.16,
             ease: 'power2.out',
           },
-          0.62
+          0.6
         );
       }
 
-      tl.to({}, { duration: 0.16 }, 0.84);
+      tl.to({}, { duration: 0.2 }, 0.8);
     }, pinSectionRef);
 
     return () => ctx.revert();

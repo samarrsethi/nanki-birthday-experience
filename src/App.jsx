@@ -15,6 +15,7 @@ import HiddenSurprise from './components/HiddenSurprise';
 import ParticleContact from './components/ParticleContact';
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 export default function App() {
   const [introDone, setIntroDone] = useState(false);
@@ -500,12 +501,14 @@ export default function App() {
         className="relative py-28 md:py-40 px-5 sm:px-8 bg-[#FCFBF9] text-center overflow-hidden"
       >
         <div className="max-w-5xl mx-auto">
-          {/* Returning Intro Photographs Assemble into Editorial Collage */}
+          {/* Returning Intro Photographs Assemble into Editorial Collage (memory-01 hero callback) */}
           <div className="finale-collage grid grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6 mb-20 md:mb-24 items-center">
             {finalePhotos.map((p, idx) => (
               <div
                 key={p.id}
-                className="finale-return-card bg-[#FFFFFF] p-2 border border-[#C5B6CC]/55 shadow-[0_14px_34px_-12px_rgba(81,71,83,0.14)]"
+                className={`finale-return-card bg-[#FFFFFF] p-1.5 sm:p-2 border border-[#C5B6CC]/55 shadow-[0_14px_34px_-12px_rgba(81,71,83,0.14)] ${
+                  idx === 0 ? 'ring-1 ring-[#C5B6CC]' : ''
+                }`}
               >
                 <div className={`${p.ratio} w-full overflow-hidden bg-[#E6DCEB]`}>
                   <img

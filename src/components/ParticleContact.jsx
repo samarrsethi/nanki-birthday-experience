@@ -121,9 +121,9 @@ export default function ParticleContact({
           ease: 'power2.out',
           scrollTrigger: {
             trigger: section,
-            start: 'top 92%',
-            end: 'top 52%',
-            scrub: 0.65,
+            start: 'top 98%',
+            end: 'top 74%',
+            scrub: 0.45,
           },
         }
       );

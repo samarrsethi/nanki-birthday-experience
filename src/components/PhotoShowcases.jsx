@@ -61,8 +61,8 @@ export default function PhotoShowcases({ reducedMotion = false }) {
           if (dotEl) gsap.set(dotEl, { scaleX: 1, opacity: 1 });
         } else {
           gsap.set(photoEl, {
-            xPercent: isMobile ? 14 : 20,
-            scale: 0.94,
+            xPercent: isMobile ? 6 : 8,
+            scale: 0.96,
             clipPath: 'inset(0% 0% 0% 100%)',
             opacity: 1,
             zIndex: 20 + idx,
@@ -73,7 +73,7 @@ export default function PhotoShowcases({ reducedMotion = false }) {
         }
       });
 
-      // Synchronized overlapping wipe transitions (zero blank intervals)
+      // Zero-blank-frame overlapping wipe transitions
       scenes.forEach((scene, idx) => {
         if (idx === scenes.length - 1) return;
 
@@ -90,25 +90,30 @@ export default function PhotoShowcases({ reducedMotion = false }) {
 
         const t = idx * 1.0;
 
-        // 1. Outgoing photo wipes/glides softly left while next photo begins wiping in simultaneously
+        // 1. Current photo stays visible underneath, scaling softly back as next photo wipes over it
         tl.to(
           currPhoto,
           {
-            xPercent: isMobile ? -16 : -24,
-            scale: 0.92,
-            clipPath: 'inset(0% 100% 0% 0%)',
-            duration: 0.72,
+            xPercent: isMobile ? -6 : -8,
+            scale: 0.94,
+            duration: 0.65,
             ease: 'power2.inOut',
           },
           t + 0.1
         )
+          // Only fade outgoing photo AFTER incoming photo has completely wiped in
+          .to(
+            currPhoto,
+            { opacity: 0, duration: 0.12 },
+            t + 0.72
+          )
           .to(
             currTitle,
             {
               yPercent: -105,
               letterSpacing: '0.03em',
               opacity: 0,
-              duration: 0.5,
+              duration: 0.45,
               ease: 'power2.in',
             },
             t + 0.1
@@ -118,7 +123,7 @@ export default function PhotoShowcases({ reducedMotion = false }) {
             {
               y: -12,
               opacity: 0,
-              duration: 0.4,
+              duration: 0.38,
               ease: 'power2.in',
             },
             t + 0.1
@@ -128,22 +133,22 @@ export default function PhotoShowcases({ reducedMotion = false }) {
             stageRef.current,
             {
               backgroundColor: nextScene.bgColor,
-              duration: 0.72,
+              duration: 0.68,
               ease: 'none',
             },
             t + 0.12
           )
-          // 3. Incoming photo begins wiping open BEFORE previous photo finishes disappearing
+          // 3. Incoming photo wipes cleanly OVER the outgoing photo (zero blank frames)
           .to(
             nextPhoto,
             {
               xPercent: 0,
               scale: 1,
               clipPath: 'inset(0% 0% 0% 0%)',
-              duration: 0.78,
+              duration: 0.68,
               ease: 'power3.out',
             },
-            t + 0.14
+            t + 0.12
           )
           // 4. Next title reveals from mask
           .to(
@@ -152,20 +157,20 @@ export default function PhotoShowcases({ reducedMotion = false }) {
               yPercent: 0,
               letterSpacing: '0em',
               opacity: 1,
-              duration: 0.6,
+              duration: 0.58,
               ease: 'power3.out',
             },
-            t + 0.32
+            t + 0.3
           )
           .to(
             nextMeta,
             {
               y: 0,
               opacity: 1,
-              duration: 0.5,
+              duration: 0.48,
               ease: 'power2.out',
             },
-            t + 0.38
+            t + 0.36
           );
 
         if (currDot && nextDot) {
