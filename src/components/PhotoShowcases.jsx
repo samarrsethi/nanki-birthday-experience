@@ -1,292 +1,437 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { siteContent, getPhotoById } from '../data/content';
+import { Flip } from 'gsap/Flip';
+import { getPhotoById } from '../data/content';
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, Flip);
 
 /**
- * PhotoShowcases — Phase 4: 6 Varied Editorial Showcases
- * Each showcase has a distinct scrubbed motion identity:
- * 01: Enters from left & expands
- * 02: Two photographs overlap, then separate
- * 03: Expands via clip-path into wide/fullscreen frame
- * 04: Horizontal photographic sequence
- * 05: Layered photo collage
- * 06: Wide image shrinks smoothly into the next scene
+ * Curated physical print positions for the Odette Vale / Pottery Studio-inspired section:
+ * - Enter from distinct directions & angles
+ * - Assemble into an overlapping composed collage
+ * - Separate to reveal dates & personal captions
+ * - Featured print (memory-19) expands into a fullscreen memory scene, then transitions out
+ */
+const PRINT_CONFIGS = [
+  {
+    id: 'memory-14',
+    num: '01',
+    date: 'Chapter I',
+    caption: 'Bright mornings and effortless smiles.',
+    enter: { x: '-42vw', y: '-18vh', rot: -16 },
+    assemble: { x: '-14vw', y: '-8vh', rot: -5.5 },
+    separate: { x: '-26vw', y: '-14vh', rot: -2 },
+    mobileEnter: { x: '-35vw', y: '-14vh', rot: -12 },
+    mobileAssemble: { x: '-16vw', y: '-10vh', rot: -4 },
+    mobileSeparate: { x: '-20vw', y: '-18vh', rot: -2 },
+    sizeClass: 'w-[140px] sm:w-[200px] md:w-[240px]',
+  },
+  {
+    id: 'memory-24',
+    num: '02',
+    date: 'Chapter II',
+    caption: 'Dressed up for the moments worth keeping.',
+    enter: { x: '38vw', y: '-24vh', rot: 14 },
+    assemble: { x: '13vw', y: '-10vh', rot: 4.5 },
+    separate: { x: '25vw', y: '-15vh', rot: 2 },
+    mobileEnter: { x: '35vw', y: '-18vh', rot: 12 },
+    mobileAssemble: { x: '15vw', y: '-11vh', rot: 4 },
+    mobileSeparate: { x: '19vw', y: '-19vh', rot: 2 },
+    sizeClass: 'w-[125px] sm:w-[165px] md:w-[195px]',
+  },
+  {
+    id: 'memory-19',
+    num: '03',
+    date: 'Featured Memory',
+    caption: 'Open roads, unscripted rides, and favorite company.',
+    enter: { x: '0vw', y: '34vh', rot: -8 },
+    assemble: { x: '0vw', y: '0vh', rot: -1.5 },
+    separate: { x: '0vw', y: '2vh', rot: 0 },
+    mobileEnter: { x: '0vw', y: '28vh', rot: -6 },
+    mobileAssemble: { x: '0vw', y: '0vh', rot: -1 },
+    mobileSeparate: { x: '0vw', y: '0vh', rot: 0 },
+    sizeClass: 'w-[150px] sm:w-[210px] md:w-[250px]',
+    isFeatured: true,
+  },
+  {
+    id: 'memory-26',
+    num: '04',
+    date: 'Chapter IV',
+    caption: 'Signed shirts and milestones shared together.',
+    enter: { x: '-36vw', y: '28vh', rot: 12 },
+    assemble: { x: '-16vw', y: '11vh', rot: 3.5 },
+    separate: { x: '-27vw', y: '16vh', rot: 1.5 },
+    mobileEnter: { x: '-32vw', y: '24vh', rot: 10 },
+    mobileAssemble: { x: '-16vw', y: '12vh', rot: 3 },
+    mobileSeparate: { x: '-20vw', y: '18vh', rot: 1 },
+    sizeClass: 'w-[125px] sm:w-[175px] md:w-[210px]',
+  },
+  {
+    id: 'memory-12',
+    num: '05',
+    date: 'Chapter V',
+    caption: 'Warm evening light and quiet grace.',
+    enter: { x: '40vw', y: '26vh', rot: -13 },
+    assemble: { x: '15vw', y: '12vh', rot: -4 },
+    separate: { x: '26vw', y: '17vh', rot: -1.5 },
+    mobileEnter: { x: '34vw', y: '22vh', rot: -10 },
+    mobileAssemble: { x: '15vw', y: '13vh', rot: -3 },
+    mobileSeparate: { x: '19vw', y: '19vh', rot: -1 },
+    sizeClass: 'w-[140px] sm:w-[195px] md:w-[235px]',
+  },
+];
+
+/**
+ * PhotoShowcases — Odette Vale / Pottery Studio Editorial Memory Section
+ * 1. Physical printed photographs with subtle Pearl-white paper borders & realistic shadows
+ * 2. Overlapping editorial angles entering from distinct directions
+ * 3. Scrubbed assembly -> separation revealing dates & personal captions
+ * 4. Featured photograph expands smoothly into a fullscreen memory scene, then transitions out
+ * 5. Optional click-to-inspect via GSAP Flip for subtle microinteraction
  */
 export default function PhotoShowcases({ reducedMotion = false }) {
-  const containerRef = useRef(null);
+  const sectionRef = useRef(null);
+  const stageRef = useRef(null);
+  const printRefs = useRef([]);
+  const metaRefs = useRef([]);
+  const fullscreenRef = useRef(null);
+  const fullscreenCaptionRef = useRef(null);
+  const headerRef = useRef(null);
 
-  const showcases = siteContent.photoShowcases || [];
+  const [flippedId, setFlippedId] = useState(null);
 
   React.useEffect(() => {
-    if (reducedMotion || !containerRef.current) return;
+    if (reducedMotion || !sectionRef.current) return;
+
+    const isMobile = window.innerWidth < 768;
 
     const ctx = gsap.context(() => {
-      // 01: Enters from left and expands
-      gsap.fromTo(
-        '.sc-expand-left',
-        { xPercent: -18, scale: 0.88, opacity: 0.4 },
-        {
-          xPercent: 0,
-          scale: 1,
-          opacity: 1,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '#sc-01',
-            start: 'top 85%',
-            end: 'top 30%',
-            scrub: 0.8,
-          },
-        }
-      );
+      const scrollDistance = isMobile ? '+=230%' : '+=300%';
 
-      // 02: Two photographs overlap, then separate
-      gsap.fromTo(
-        '.sc-sep-left',
-        { xPercent: 20, rotation: -6, scale: 0.92 },
-        {
-          xPercent: 0,
-          rotation: -1.5,
-          scale: 1,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '#sc-02',
-            start: 'top 85%',
-            end: 'top 30%',
-            scrub: 0.9,
-          },
-        }
-      );
-      gsap.fromTo(
-        '.sc-sep-right',
-        { xPercent: -20, rotation: 6, scale: 0.92 },
-        {
-          xPercent: 0,
-          rotation: 1.5,
-          scale: 1,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '#sc-02',
-            start: 'top 85%',
-            end: 'top 30%',
-            scrub: 0.9,
-          },
-        }
-      );
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: stageRef.current,
+          start: 'top top',
+          end: scrollDistance,
+          pin: true,
+          scrub: 0.9,
+          anticipatePin: 1,
+        },
+      });
 
-      // 03: Expands via clip-path to wide frame
-      gsap.fromTo(
-        '.sc-expand-wide',
-        { clipPath: 'inset(12% 16% 12% 16%)', scale: 0.92 },
-        {
-          clipPath: 'inset(0% 0% 0% 0%)',
-          scale: 1,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '#sc-03',
-            start: 'top 85%',
-            end: 'top 25%',
-            scrub: 0.8,
-          },
-        }
-      );
+      // Initialize prints at their directional entry positions
+      PRINT_CONFIGS.forEach((cfg, idx) => {
+        const el = printRefs.current[idx];
+        const metaEl = metaRefs.current[idx];
+        if (!el) return;
 
-      // 04: Horizontal photographic sequence
-      gsap.fromTo(
-        '.sc-hstrip-track',
-        { xPercent: 10 },
-        {
-          xPercent: -22,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '#sc-04',
-            start: 'top 85%',
-            end: 'bottom 20%',
-            scrub: 1,
-          },
-        }
-      );
+        const enter = isMobile ? cfg.mobileEnter : cfg.enter;
+        gsap.set(el, {
+          x: enter.x,
+          y: enter.y,
+          rotation: enter.rot,
+          scale: 0.85,
+          opacity: 0,
+          zIndex: cfg.isFeatured ? 25 : 10 + idx,
+        });
 
-      // 05: Layered photo collage
-      gsap.utils.toArray('.sc-collage-item').forEach((el, i) => {
-        const yOff = i === 0 ? -24 : i === 1 ? 30 : 12;
-        gsap.fromTo(
+        if (metaEl) {
+          gsap.set(metaEl, { opacity: 0, y: 10 });
+        }
+      });
+
+      gsap.set(fullscreenRef.current, {
+        opacity: 0,
+        scale: 0.72,
+        clipPath: 'inset(14% 18% 14% 18%)',
+        pointerEvents: 'none',
+      });
+      gsap.set(fullscreenCaptionRef.current, { opacity: 0, y: 18 });
+
+      // BEAT 1 (0.00 -> 0.28): Enter from different directions & assemble into overlapping collage
+      PRINT_CONFIGS.forEach((cfg, idx) => {
+        const el = printRefs.current[idx];
+        if (!el) return;
+        const assemble = isMobile ? cfg.mobileAssemble : cfg.assemble;
+
+        tl.to(
           el,
-          { y: yOff * 2.5, opacity: 0.45, scale: 0.94 },
           {
-            y: 0,
-            opacity: 1,
+            x: assemble.x,
+            y: assemble.y,
+            rotation: assemble.rot,
             scale: 1,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: '#sc-05',
-              start: 'top 85%',
-              end: 'top 30%',
-              scrub: 0.9,
-            },
-          }
+            opacity: 1,
+            duration: 0.28,
+            ease: 'power2.out',
+          },
+          0.02 * idx
         );
       });
 
-      // 06: Full-width frame shrinks smoothly into next scene
-      gsap.fromTo(
-        '.sc-shrink-next',
-        { scale: 1.08, y: -12 },
-        {
-          scale: 0.92,
-          y: 24,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '#sc-06',
-            start: 'top 75%',
-            end: 'bottom 25%',
-            scrub: 0.9,
+      // BEAT 2 (0.30 -> 0.56): Separate prints & reveal dates + personal captions
+      PRINT_CONFIGS.forEach((cfg, idx) => {
+        const el = printRefs.current[idx];
+        const metaEl = metaRefs.current[idx];
+        if (!el) return;
+        const sep = isMobile ? cfg.mobileSeparate : cfg.separate;
+
+        tl.to(
+          el,
+          {
+            x: sep.x,
+            y: sep.y,
+            rotation: sep.rot,
+            duration: 0.26,
+            ease: 'power2.inOut',
           },
+          0.32
+        );
+
+        if (metaEl) {
+          tl.to(
+            metaEl,
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.16,
+              ease: 'power2.out',
+            },
+            0.42 + idx * 0.02
+          );
         }
+      });
+
+      // BEAT 3 (0.58 -> 0.84): Supporting prints drift aside; featured print expands to fullscreen scene
+      PRINT_CONFIGS.forEach((cfg, idx) => {
+        const el = printRefs.current[idx];
+        if (!el) return;
+
+        if (!cfg.isFeatured) {
+          tl.to(
+            el,
+            {
+              opacity: 0,
+              scale: 0.85,
+              y: idx < 2 ? '-28vh' : '28vh',
+              duration: 0.2,
+              ease: 'power2.in',
+            },
+            0.58
+          );
+        } else {
+          tl.to(
+            el,
+            {
+              scale: 1.25,
+              opacity: 0,
+              duration: 0.18,
+              ease: 'power2.in',
+            },
+            0.58
+          );
+        }
+      });
+
+      tl.to(
+        headerRef.current,
+        { opacity: 0, y: -16, duration: 0.15 },
+        0.6
+      )
+        .to(
+          fullscreenRef.current,
+          {
+            opacity: 1,
+            scale: 1,
+            clipPath: 'inset(0% 0% 0% 0%)',
+            duration: 0.24,
+            ease: 'power3.out',
+          },
+          0.62
+        )
+        .to(
+          fullscreenCaptionRef.current,
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.16,
+            ease: 'power2.out',
+          },
+          0.74
+        );
+
+      // BEAT 4 (0.86 -> 1.00): Fullscreen photograph shrinks & transitions smoothly into Memory Universe
+      tl.to(
+        fullscreenRef.current,
+        {
+          scale: 0.88,
+          y: -30,
+          opacity: 0.15,
+          duration: 0.16,
+          ease: 'power2.inOut',
+        },
+        0.86
       );
-    }, containerRef);
+    }, sectionRef);
 
     return () => ctx.revert();
   }, [reducedMotion]);
 
+  // GSAP Flip subtle focus toggle on click when browsing
+  const handlePrintClick = (idx) => {
+    const el = printRefs.current[idx];
+    if (!el || reducedMotion) return;
+
+    const state = Flip.getState(el);
+    const nextId = flippedId === idx ? null : idx;
+    setFlippedId(nextId);
+
+    requestAnimationFrame(() => {
+      Flip.from(state, {
+        duration: 0.45,
+        ease: 'power3.out',
+        scale: true,
+      });
+    });
+  };
+
+  const featuredPhoto = getPhotoById('memory-19');
+
+  if (reducedMotion) {
+    return (
+      <section id="chapters" className="py-20 px-5 sm:px-8 editorial-paper-surface">
+        <div className="max-w-5xl mx-auto space-y-10">
+          <div className="space-y-2">
+            <span className="font-mono-meta text-[11px] tracking-[0.2em] uppercase text-[#87788D]">
+              02 / PRINTED MEMORIES
+            </span>
+            <h2 className="font-editorial text-4xl text-[#514753]">
+              Collected moments on <span className="font-editorial-italic">paper.</span>
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+            {PRINT_CONFIGS.map((cfg) => {
+              const p = getPhotoById(cfg.id);
+              return (
+                <figure
+                  key={cfg.id}
+                  className="bg-[#FCFBF9] p-2.5 pb-5 border border-[#C5B6CC]/60 shadow-[0_18px_40px_-14px_rgba(81,71,83,0.18)]"
+                >
+                  <div className={`${p.ratio} w-full overflow-hidden bg-[#E6DCEB]`}>
+                    <img
+                      src={p.src}
+                      alt={cfg.caption}
+                      className="w-full h-full object-cover"
+                      style={{ objectPosition: p.objectPosition }}
+                    />
+                  </div>
+                  <figcaption className="mt-3 space-y-1 px-1">
+                    <span className="font-mono-meta text-[10px] tracking-[0.16em] uppercase text-[#87788D] block">
+                      {cfg.num} · {cfg.date}
+                    </span>
+                    <span className="font-editorial-italic text-lg text-[#514753] block">
+                      {cfg.caption}
+                    </span>
+                  </figcaption>
+                </figure>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
-    <section
-      ref={containerRef}
-      id="chapters"
-      className="py-24 md:py-36 px-5 sm:px-8 bg-[#FCFBF9] overflow-hidden"
-    >
-      <div className="max-w-6xl mx-auto space-y-28 md:space-y-36">
-        {/* Section Heading */}
-        <div className="max-w-xl space-y-2 border-b border-[#E6DCEB] pb-6">
-          <span className="font-mono-meta text-[11px] tracking-[0.2em] uppercase text-[#87788D] block">
-            02 / MEMORIES
+    <section ref={sectionRef} id="chapters" className="relative editorial-paper-surface">
+      <div
+        ref={stageRef}
+        className="relative h-[100svh] w-full flex flex-col items-center justify-center overflow-hidden px-4 sm:px-8"
+      >
+        {/* Editorial Section Header */}
+        <div
+          ref={headerRef}
+          className="absolute top-20 sm:top-24 left-0 right-0 z-30 text-center px-5 pointer-events-none"
+        >
+          <span className="font-mono-meta text-[10px] sm:text-[11px] tracking-[0.22em] uppercase text-[#87788D] block">
+            02 / PRINTED MEMORIES
           </span>
-          <h2 className="font-editorial text-4xl sm:text-5xl text-[#514753]">
-            Six frames from <span className="font-editorial-italic">our story.</span>
+          <h2 className="font-editorial text-3xl sm:text-5xl text-[#514753] mt-1">
+            Collected moments on <span className="font-editorial-italic">paper.</span>
           </h2>
         </div>
 
-        {showcases.map((sc) => {
-          const photos = sc.photoIds.map(getPhotoById);
+        {/* Physical Printed Photographs Stage */}
+        <div className="relative w-full max-w-5xl h-[62vh] flex items-center justify-center">
+          {PRINT_CONFIGS.map((cfg, idx) => {
+            const photo = getPhotoById(cfg.id);
+            const isFocused = flippedId === idx;
 
-          if (sc.motion === 'expand-left') {
-            const p = photos[0];
             return (
-              <article key={sc.id} id={sc.id} className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center">
-                <div className="md:col-span-7 sc-expand-left">
-                  <div className={`${p.ratio} max-h-[68vh] w-full max-w-md mx-auto md:mx-0 overflow-hidden bg-[#E6DCEB] border border-[#C5B6CC]/50`}>
-                    <img src={p.src} alt={sc.title} loading="lazy" className="w-full h-full object-cover" style={{ objectPosition: p.objectPosition }} />
-                  </div>
+              <figure
+                key={cfg.id}
+                ref={(el) => (printRefs.current[idx] = el)}
+                onClick={() => handlePrintClick(idx)}
+                className={`absolute ${cfg.sizeClass} ${
+                  isFocused ? 'z-40 scale-110' : ''
+                } bg-[#FCFBF9] p-2 sm:p-2.5 pb-4 sm:pb-6 border border-[#C5B6CC]/70 shadow-[0_24px_55px_-16px_rgba(81,71,83,0.22),0_4px_12px_rgba(81,71,83,0.08)] cursor-pointer select-none will-change-transform`}
+              >
+                <div className={`${photo.ratio} max-h-[34vh] sm:max-h-[40vh] w-full overflow-hidden bg-[#E6DCEB]`}>
+                  <img
+                    src={photo.src}
+                    alt={cfg.caption}
+                    loading="eager"
+                    className="w-full h-full object-cover"
+                    style={{ objectPosition: photo.objectPosition }}
+                  />
                 </div>
-                <div className="md:col-span-5 space-y-3">
-                  <span className="font-mono-meta text-[11px] tracking-[0.2em] uppercase text-[#87788D]">{sc.number} / 06</span>
-                  <h3 className="font-editorial text-3xl sm:text-4xl text-[#514753]">{sc.title}</h3>
-                  <p className="text-[#87788D] text-base sm:text-lg leading-relaxed">{sc.caption}</p>
-                </div>
-              </article>
-            );
-          }
 
-          if (sc.motion === 'overlap-separate') {
-            const [p1, p2] = photos;
-            return (
-              <article key={sc.id} id={sc.id} className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center">
-                <div className="md:col-span-4 space-y-3 md:order-1">
-                  <span className="font-mono-meta text-[11px] tracking-[0.2em] uppercase text-[#87788D]">{sc.number} / 06</span>
-                  <h3 className="font-editorial text-3xl sm:text-4xl text-[#514753]">{sc.title}</h3>
-                  <p className="text-[#87788D] text-base sm:text-lg leading-relaxed">{sc.caption}</p>
-                </div>
-                <div className="md:col-span-8 md:order-2 grid grid-cols-2 gap-4 sm:gap-6 items-center">
-                  <div className={`sc-sep-left ${p1.ratio} overflow-hidden bg-[#E6DCEB] border border-[#C5B6CC]/50 shadow-lg`}>
-                    <img src={p1.src} alt={sc.title} loading="lazy" className="w-full h-full object-cover" style={{ objectPosition: p1.objectPosition }} />
-                  </div>
-                  <div className={`sc-sep-right ${p2.ratio} overflow-hidden bg-[#E6DCEB] border border-[#C5B6CC]/50 shadow-lg mt-8`}>
-                    <img src={p2.src} alt={sc.title} loading="lazy" className="w-full h-full object-cover" style={{ objectPosition: p2.objectPosition }} />
-                  </div>
-                </div>
-              </article>
+                {/* Date & Personal Caption (revealed on separation) */}
+                <figcaption
+                  ref={(el) => (metaRefs.current[idx] = el)}
+                  className="mt-2.5 px-0.5 space-y-0.5"
+                >
+                  <span className="font-mono-meta text-[9px] sm:text-[10px] tracking-[0.16em] uppercase text-[#87788D] block">
+                    {cfg.num} · {cfg.date}
+                  </span>
+                  <span className="font-editorial-italic text-sm sm:text-base text-[#514753] leading-snug block">
+                    {cfg.caption}
+                  </span>
+                </figcaption>
+              </figure>
             );
-          }
+          })}
+        </div>
 
-          if (sc.motion === 'expand-wide') {
-            const p = photos[0];
-            return (
-              <article key={sc.id} id={sc.id} className="space-y-6">
-                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-                  <div>
-                    <span className="font-mono-meta text-[11px] tracking-[0.2em] uppercase text-[#87788D]">{sc.number} / 06</span>
-                    <h3 className="font-editorial text-3xl sm:text-4xl text-[#514753]">{sc.title}</h3>
-                  </div>
-                  <p className="text-[#87788D] text-sm sm:text-base max-w-md">{sc.caption}</p>
-                </div>
-                <div className="sc-expand-wide w-full max-w-lg mx-auto overflow-hidden bg-[#E6DCEB] border border-[#C5B6CC]/50">
-                  <div className={`${p.ratio} w-full max-h-[72vh]`}>
-                    <img src={p.src} alt={sc.title} loading="lazy" className="w-full h-full object-cover" style={{ objectPosition: p.objectPosition }} />
-                  </div>
-                </div>
-              </article>
-            );
-          }
+        {/* Beat 3 & 4: Fullscreen Memory Expansion */}
+        <div
+          ref={fullscreenRef}
+          className="fixed inset-0 z-30 flex items-center justify-center bg-[#FCFBF9]/95 px-4 sm:px-10 py-20"
+        >
+          <div className="relative max-w-4xl w-full h-[72vh] flex flex-col items-center justify-center">
+            <div className={`${featuredPhoto.ratio} h-full max-w-full overflow-hidden bg-[#E6DCEB] border border-[#C5B6CC]/60 shadow-[0_30px_70px_-20px_rgba(81,71,83,0.28)]`}>
+              <img
+                src={featuredPhoto.src}
+                alt="Featured memory"
+                className="w-full h-full object-cover"
+                style={{ objectPosition: featuredPhoto.objectPosition }}
+              />
+            </div>
 
-          if (sc.motion === 'horizontal-strip') {
-            return (
-              <article key={sc.id} id={sc.id} className="space-y-8 overflow-hidden">
-                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-                  <div>
-                    <span className="font-mono-meta text-[11px] tracking-[0.2em] uppercase text-[#87788D]">{sc.number} / 06</span>
-                    <h3 className="font-editorial text-3xl sm:text-4xl text-[#514753]">{sc.title}</h3>
-                  </div>
-                  <p className="text-[#87788D] text-sm sm:text-base max-w-md">{sc.caption}</p>
-                </div>
-                <div className="sc-hstrip-track flex gap-5 sm:gap-7 items-center w-max">
-                  {photos.map((p) => (
-                    <div key={p.id} className={`${p.ratio} w-[210px] sm:w-[260px] shrink-0 overflow-hidden bg-[#E6DCEB] border border-[#C5B6CC]/50`}>
-                      <img src={p.src} alt={p.caption || sc.title} loading="lazy" className="w-full h-full object-cover" style={{ objectPosition: p.objectPosition }} />
-                    </div>
-                  ))}
-                </div>
-              </article>
-            );
-          }
-
-          if (sc.motion === 'layered-collage') {
-            return (
-              <article key={sc.id} id={sc.id} className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-                <div className="md:col-span-8 grid grid-cols-3 gap-3 sm:gap-5 items-end">
-                  {photos.map((p, i) => (
-                    <div key={p.id} className={`sc-collage-item ${p.ratio} overflow-hidden bg-[#E6DCEB] border border-[#C5B6CC]/50 ${i === 1 ? 'mb-6' : ''}`}>
-                      <img src={p.src} alt={p.caption || sc.title} loading="lazy" className="w-full h-full object-cover" style={{ objectPosition: p.objectPosition }} />
-                    </div>
-                  ))}
-                </div>
-                <div className="md:col-span-4 space-y-3">
-                  <span className="font-mono-meta text-[11px] tracking-[0.2em] uppercase text-[#87788D]">{sc.number} / 06</span>
-                  <h3 className="font-editorial text-3xl sm:text-4xl text-[#514753]">{sc.title}</h3>
-                  <p className="text-[#87788D] text-base sm:text-lg leading-relaxed">{sc.caption}</p>
-                </div>
-              </article>
-            );
-          }
-
-          // shrink-transition
-          const p = photos[0];
-          return (
-            <article key={sc.id} id={sc.id} className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center">
-              <div className="md:col-span-5 space-y-3">
-                <span className="font-mono-meta text-[11px] tracking-[0.2em] uppercase text-[#87788D]">{sc.number} / 06</span>
-                <h3 className="font-editorial text-3xl sm:text-4xl text-[#514753]">{sc.title}</h3>
-                <p className="text-[#87788D] text-base sm:text-lg leading-relaxed">{sc.caption}</p>
-              </div>
-              <div className="md:col-span-7 sc-shrink-next">
-                <div className={`${p.ratio} max-h-[68vh] w-full max-w-md mx-auto overflow-hidden bg-[#E6DCEB] border border-[#C5B6CC]/50`}>
-                  <img src={p.src} alt={sc.title} loading="lazy" className="w-full h-full object-cover" style={{ objectPosition: p.objectPosition }} />
-                </div>
-              </div>
-            </article>
-          );
-        })}
+            <div
+              ref={fullscreenCaptionRef}
+              className="mt-5 text-center space-y-1"
+            >
+              <span className="font-mono-meta text-[10px] tracking-[0.2em] uppercase text-[#87788D] block">
+                03 / FEATURED MEMORY
+              </span>
+              <p className="font-editorial-italic text-2xl sm:text-3xl text-[#514753]">
+                Open roads, unscripted rides, and favorite company.
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );
