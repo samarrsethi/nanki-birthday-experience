@@ -18,18 +18,23 @@ class AmbientAudioController {
 
     if (mp3Src) {
       try {
-        const res = await fetch(mp3Src, { method: 'HEAD' });
-        if (res.ok) {
-          this.audioEl = new Audio(mp3Src);
-          this.audioEl.loop = true;
-          this.audioEl.volume = 0.35;
-          await this.audioEl.play();
-          return;
-        }
+        const audio = new Audio(mp3Src);
+        audio.loop = true;
+        audio.preload = 'auto';
+        audio.volume = 0.45;
+        this.audioEl = audio;
+        await audio.play();
+        return;
       } catch {
+        if (this.audioEl) {
+          this.audioEl.pause();
+          this.audioEl = null;
+        }
         // Fallback to gentle ambient Web Audio pad
       }
     }
+
+    if (!this.isPlaying) return;
 
     try {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
