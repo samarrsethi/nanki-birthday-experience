@@ -225,23 +225,25 @@ export default function PhotoShowcases({ reducedMotion = false }) {
 
         {/* Center Hero Object + Synchronized Editorial Typography */}
         <div className="relative flex-1 max-w-6xl mx-auto w-full grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-12 items-center min-h-0 my-2">
-          {/* Left / Top: Larger Dominant Hero Photograph (minimal hairline frame) */}
-          <div className="md:col-span-7 relative h-[48vh] sm:h-[58vh] md:h-[70vh] flex items-center justify-center">
+          {/* Left / Top: Dominant Hero Photograph constrained cleanly inside its column */}
+          <div className="md:col-span-7 relative h-[44vh] sm:h-[54vh] md:h-[64vh] flex items-center justify-center overflow-hidden">
             {scenes.map((sc, idx) => {
               const photo = getPhotoById(sc.photoId);
               return (
                 <div
                   key={sc.num}
                   ref={(el) => (photoRefs.current[idx] = el)}
-                  className={`absolute ${photo.ratio} h-full max-h-[48vh] sm:max-h-[58vh] md:max-h-[70vh] max-w-[88vw] bg-[#FCFBF9] p-1 border border-[#C5B6CC]/65 shadow-[0_28px_65px_-18px_rgba(81,71,83,0.24)] will-change-transform`}
+                  className="absolute inset-0 flex items-center justify-center p-2 will-change-transform"
                 >
-                  <img
-                    src={photo.src}
-                    alt={sc.title}
-                    loading="eager"
-                    className="w-full h-full object-cover"
-                    style={{ objectPosition: photo.objectPosition }}
-                  />
+                  <div className="bg-[#FCFBF9] p-1.5 border border-[#C5B6CC]/65 shadow-[0_28px_65px_-18px_rgba(81,71,83,0.24)] max-w-full max-h-full">
+                    <img
+                      src={photo.src}
+                      alt={sc.title}
+                      loading="eager"
+                      className="block max-w-full max-h-[38vh] sm:max-h-[48vh] md:max-h-[58vh] w-auto h-auto object-contain"
+                      style={{ objectPosition: photo.objectPosition }}
+                    />
+                  </div>
                 </div>
               );
             })}
